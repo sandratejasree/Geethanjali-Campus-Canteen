@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geethanjali Campus Canteen | Billing</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">GC</div>
+    <div><h1>Geethanjali Campus Canteen</h1><p>Student food billing system</p></div>
+    <span class="open-tag">Canteen Open</span>
+  </header>
+  <main class="container">
+    <div class="page-title"><h2>Canteen Billing</h2><p>Enter student details and select your food items.</p></div>
+    <div class="columns">
+      <section class="panel order-panel">
+        <h3>Order Details</h3>
+        <form id="billForm">
+          <label for="studentName">Student Name</label>
+          <input id="studentName" name="studentName" placeholder="Enter student name" autocomplete="off" required />
+          <div class="menu-heading"><h3>Food Menu</h3><span>Price</span><span>Quantity</span></div>
+          <div class="food-row"><div><strong>Veg Biryani</strong><small>₹120 per plate</small></div><span class="price">₹120</span><input type="number" min="0" max="99" value="0" id="biryani" aria-label="Veg biryani quantity" /></div>
+          <div class="food-row"><div><strong>Masala Dosa</strong><small>₹60 per plate</small></div><span class="price">₹60</span><input type="number" min="0" max="99" value="0" id="dosa" aria-label="Masala dosa quantity" /></div>
+          <div class="food-row"><div><strong>Tea</strong><small>₹15 per cup</small></div><span class="price">₹15</span><input type="number" min="0" max="99" value="0" id="tea" aria-label="Tea quantity" /></div>
+          <button type="submit" id="generateBtn">Generate Bill</button>
+          <p id="formMessage" class="message" role="alert"></p>
+        </form>
+        <section class="summary-section" id="billOutput">
+          <h3>Bill Summary</h3>
+          <div class="empty-state"><strong>Your bill will appear here</strong><p>Fill in the order details and click Generate Bill.</p></div>
+        </section>
+      </section>
+    </div>
+    <footer>© 2026 Geethanjali Campus Canteen · Node.js Fundamentals</footer>
+  </main>
+  <script>
+    const form = document.getElementById('billForm');
+    const message = document.getElementById('formMessage');
+    const output = document.getElementById('billOutput');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault(); message.textContent = '';
+      const quantities = { biryani: Number(document.getElementById('biryani').value), dosa: Number(document.getElementById('dosa').value), tea: Number(document.getElementById('tea').value) };
+      try {
+        const response = await fetch('/api/bill', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({studentName:document.getElementById('studentName').value,quantities}) });
+        const result = await response.json(); if (!response.ok) throw new Error(result.message);
+        const order = result.order;
+        const itemRows = order.items.map(item => `<div class="bill-row"><span>${escapeHtml(item.name)} × ${item.quantity}</span><strong>₹${item.amount.toFixed(2)}</strong></div>`).join('');
+        output.innerHTML = `<h3>Bill Summary</h3><div class="receipt"><div class="receipt-head"><strong>Geethanjali Campus Canteen</strong><span>Order ${escapeHtml(order.orderId)}</span></div><p class="student-line">Student: <strong>${escapeHtml(order.studentName)}</strong></p><div class="items-head"><span>Item</span><span>Amount</span></div>${itemRows}<div class="totals"><div class="bill-row"><span>Subtotal</span><strong>₹${order.subtotal.toFixed(2)}</strong></div><div class="bill-row"><span>GST (5%)</span><strong>₹${order.gst.toFixed(2)}</strong></div><div class="bill-row grand-total"><span>Total</span><strong>₹${order.total.toFixed(2)}</strong></div></div><p class="saved">✓ Order saved successfully</p><button class="new-order" type="button" onclick="newOrder()">New Order</button></div>`;
+      } catch (error) { message.textContent = error.message; }
+    });
+    function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
+    function newOrder() { form.reset(); ['biryani','dosa','tea'].forEach(id => document.getElementById(id).value=0); output.innerHTML='<h3>Bill Summary</h3><div class="empty-state"><strong>Your bill will appear here</strong><p>Fill in the order details and click Generate Bill.</p></div>'; message.textContent=''; }
+  </script>
+</body>
+</html>

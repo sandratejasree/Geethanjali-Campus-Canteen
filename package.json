@@ -1,0 +1,7 @@
+{
+  "name": "canteen-billing-node-fundamentals",
+  "version": "1.0.0",
+  "description": "Canteen billing application using Node.js core modules",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" }
+}
